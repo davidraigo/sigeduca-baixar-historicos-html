@@ -9,6 +9,10 @@
   4. **v4.1.0:** correção de fidelidade visual após análise no DevTools:
      - Detecção do MIME real pelos *magic bytes* para embutir imagens de texto vertical (`himagemtexto.aspx?Arial,8,2,1`, etc.), que o ASP.NET/GeneXus envia com `Content-Type: text/html`.
      - Inclusão do `Tema_GED.css` embutido, `<body class="Form">`, `table { text-align: left; }` e preservação do *Quirks Mode* (sem `<!DOCTYPE html>`) para manter bordas e alinhamento à esquerda das disciplinas fiéis ao original.
+  5. **Redesign do painel (identidade SEDUC-MT / SIGEDUCA):**
+     - Painel flutuante estilizado com base no portal oficial da SEDUC-MT (`https://www3.seduc.mt.gov.br/`) e na interface GER do SIGEDUCA: cabeçalho em gradiente azul-marinho (`#000444` → `#1d357f` → `#000444`) com faixa inferior `#0071bb`, ícone SVG, corpo em `#f4f5f7`, campos brancos com borda `#bec9cf` e foco `#0071bb`, fonte `'Calibri', 'Segoe UI', Arial, sans-serif` e CSS isolado com prefixo `.sige-ht-`.
+     - Adicionados contador dinâmico de códigos (`0 itens`, `1 item`, `N itens`) e barra de progresso automática na caixa de status.
+     - Layout simplificado e clean: botão **INICIAR DOWNLOADS** centralizado, apenas **Pausar** e **Continuar** lado a lado, e remoção do checkbox de embutir imagens (agora fixo como `true`), além dos botões **Retomar fila** e **Limpar**.
 - Padronizados cabeçalho `==UserScript==`, `README.md`, `.gitignore` e `.agents/HANDOFF.md` seguindo o modelo de `davidraigo/sigeduca-autosave-cadastro`.
 
 ## Arquivos principais
@@ -23,10 +27,11 @@
 - **Imagens `himagemtexto.aspx` via magic bytes e sem cache global:** o servidor retorna bytes binários de imagem com `Content-Type: text/html`, portanto o script detecta `PNG`/`JPEG`/`GIF`/`BMP`/`WEBP` manualmente e reconstrói `Blob` com o MIME real. Como os parâmetros numéricos (`Arial,8,2,1`) são índices da sessão do aluno atual, `himagemtexto` nunca entra no `imageCache` global (usa apenas cache temporário por documento); apenas `BRASAO.jpg` e `Tema_GED.css` são cacheados globalmente.
 - **Preservação do *Quirks Mode*:** ausência intencional de `<!DOCTYPE html>` na saída HTML, igual ao `hwgedteladocumento.aspx` original, evitando que `text-align: center` da célula externa centralize os nomes das disciplinas.
 - **Compatibilidade com Firefox para downloads em sequência:** `URL.revokeObjectURL(url)` aguarda `60000 ms` e há pausa de `350 ms` entre cada aluno.
+- **Embutir imagens sempre ativo (`embutirImagens = true`):** com a simplificação do painel (remoção do checkbox), o script sempre embute brasão e textos verticais em arquivo único.
+- **Identidade visual isolada (`.sige-ht-*`):** estilos injetados em `<style id="sige-ht-styles">` sem resets globais, garantindo que nada interfira no layout original do SIGEDUCA.
 - **Cabeçalho:** padronizado com `@author @davidraigo`, `@license MIT`, `@downloadURL` e `@updateURL` apontando para o repositório público `davidraigo/sigeduca-baixar-historicos-html`.
 
 ## Próximos passos
-- Criar o repositório público `davidraigo/sigeduca-baixar-historicos-html` no GitHub e publicar o commit inicial da branch `main`.
 - Testar a `v4.1.0` também com turmas de Ensino Médio e outras modalidades/situações do histórico.
 
 ## Como rodar/testar

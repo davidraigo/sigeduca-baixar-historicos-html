@@ -390,7 +390,246 @@ ${clone.outerHTML}
         setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
-    // --- Interface enxuta ---
+    // --- Interface com identidade visual SEDUC-MT / SIGEDUCA ---
+    function injetarEstilosPainel() {
+        if (document.getElementById("sige-ht-styles")) return;
+        const style = document.createElement("style");
+        style.id = "sige-ht-styles";
+        style.textContent = `
+            .sige-ht-panel {
+                position: fixed;
+                bottom: 14px;
+                left: 14px;
+                width: 300px;
+                background: #f4f5f7;
+                border: 1px solid #bec9cf;
+                border-radius: 8px;
+                overflow: hidden;
+                z-index: 999999;
+                font-family: 'Calibri', 'Segoe UI', Arial, Helvetica, sans-serif;
+                font-size: 13px;
+                color: #212529;
+                box-shadow: 0 6px 20px rgba(0, 4, 68, 0.22);
+                box-sizing: border-box;
+            }
+            .sige-ht-panel *, .sige-ht-panel *::before, .sige-ht-panel *::after {
+                box-sizing: border-box;
+            }
+            .sige-ht-header {
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 9px 11px;
+                background: linear-gradient(90deg, #000444 0%, #1d357f 40%, #1d357f 60%, #000444 100%);
+                border-bottom: 3px solid #0071bb;
+                color: #ffffff;
+                user-select: none;
+            }
+            .sige-ht-header:hover {
+                background: linear-gradient(90deg, #000444 0%, #152e75 40%, #152e75 60%, #000444 100%);
+            }
+            .sige-ht-title-group {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                min-width: 0;
+            }
+            .sige-ht-icon {
+                width: 18px;
+                height: 18px;
+                flex-shrink: 0;
+                display: block;
+            }
+            .sige-ht-title {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.6px;
+                text-transform: uppercase;
+                line-height: 1.15;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .sige-ht-subtitle {
+                font-size: 10px;
+                font-weight: 400;
+                color: #d0d7df;
+                letter-spacing: 0.3px;
+                line-height: 1.15;
+            }
+            .sige-ht-toggle {
+                font-size: 11px;
+                color: #ffffff;
+                background: rgba(255, 255, 255, 0.14);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                border-radius: 4px;
+                padding: 2px 6px;
+                line-height: 1.2;
+                flex-shrink: 0;
+            }
+            .sige-ht-body {
+                padding: 10px;
+                background: #f4f5f7;
+            }
+            .sige-ht-label-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 4px;
+            }
+            .sige-ht-label {
+                font-size: 11px;
+                font-weight: 700;
+                color: #1d357f;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+            .sige-ht-badge {
+                font-size: 10px;
+                font-weight: 600;
+                color: #1d357f;
+                background: #d0d7df;
+                padding: 1px 6px;
+                border-radius: 10px;
+            }
+            .sige-ht-textarea {
+                width: 100%;
+                height: 76px;
+                padding: 6px 8px;
+                font-family: Consolas, 'Courier New', monospace;
+                font-size: 12px;
+                color: #212529;
+                background: #ffffff;
+                border: 1px solid #bec9cf;
+                border-radius: 5px;
+                resize: vertical;
+                outline: none;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            }
+            .sige-ht-textarea:focus,
+            .sige-ht-select:focus {
+                border-color: #0071bb;
+                box-shadow: 0 0 0 2px rgba(0, 113, 187, 0.18);
+            }
+            .sige-ht-grid-2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                margin-top: 8px;
+            }
+            .sige-ht-field {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                min-width: 0;
+            }
+            .sige-ht-field-label {
+                font-size: 10px;
+                font-weight: 700;
+                color: #505050;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+            }
+            .sige-ht-select {
+                width: 100%;
+                padding: 4px 6px;
+                font-family: inherit;
+                font-size: 11px;
+                color: #212529;
+                background: #ffffff;
+                border: 1px solid #bec9cf;
+                border-radius: 5px;
+                outline: none;
+                cursor: pointer;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            }
+            .sige-ht-primary-wrap {
+                display: flex;
+                justify-content: center;
+                margin: 10px 0 7px;
+            }
+            .sige-ht-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .sige-ht-btn {
+                padding: 6px 8px;
+                font-family: inherit;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+                border: 1px solid #bec9cf;
+                background: #ffffff;
+                color: #1d357f;
+            }
+            .sige-ht-btn:hover {
+                background: #d0d7df;
+                border-color: #818e94;
+            }
+            .sige-ht-btn:active {
+                transform: translateY(0.5px);
+            }
+            .sige-ht-btn-primary {
+                padding: 9px 24px;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                background: #1d357f;
+                border-color: #152e75;
+                color: #ffffff;
+                min-width: 185px;
+            }
+            .sige-ht-btn-primary:hover {
+                background: #0071bb;
+                border-color: #005b96;
+                color: #ffffff;
+            }
+            .sige-ht-status-box {
+                margin-top: 8px;
+                padding: 6px 8px;
+                background: #ffffff;
+                border: 1px solid #d0d7df;
+                border-left: 3px solid #0071bb;
+                border-radius: 4px;
+            }
+            .sige-ht-progress-track {
+                width: 100%;
+                height: 5px;
+                background: #d0d7df;
+                border-radius: 3px;
+                overflow: hidden;
+                margin-bottom: 5px;
+                display: none;
+            }
+            .sige-ht-progress-fill {
+                height: 100%;
+                width: 0%;
+                background: #0071bb;
+                transition: width 0.2s ease;
+            }
+            .sige-ht-status-text {
+                font-weight: 700;
+                font-size: 11px;
+                color: #1d357f;
+                word-break: break-word;
+                min-height: 15px;
+            }
+            .sige-ht-last-file {
+                margin-top: 2px;
+                font-size: 10px;
+                color: #505050;
+                word-break: break-word;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
     function preencherSelectDinamico(idOrigem, idDestino, valorPadrao) {
         const origem = document.getElementById(idOrigem);
         const destino = document.getElementById(idDestino);
@@ -416,59 +655,92 @@ ${clone.outerHTML}
     }
 
     carregarEstado();
+    injetarEstilosPainel();
 
     const painel = document.createElement("div");
-    painel.style.cssText = [
-        "position:fixed",
-        "bottom:10px",
-        "left:10px",
-        "width:275px",
-        "background:rgba(255,255,255,0.97)",
-        "border:1px solid #1f2937",
-        "padding:8px",
-        "z-index:999999",
-        "font-family:Arial,sans-serif",
-        "font-size:12px",
-        "border-radius:6px",
-        "box-shadow:0 3px 10px rgba(0,0,0,0.22)",
-        "color:#111827"
-    ].join(";");
+    painel.className = "sige-ht-panel";
 
     painel.innerHTML = `
-        <div id="cabecalhoPainel"
-            style="cursor:pointer;font-weight:bold;margin-bottom:6px;background:#1f2937;color:#fff;padding:5px 6px;border-radius:4px;text-align:center;">
-            Históricos HTML Puro v4.1 ▼
+        <div id="cabecalhoPainel" class="sige-ht-header" title="Clique para minimizar ou expandir">
+            <div class="sige-ht-title-group">
+                <svg class="sige-ht-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M12 18v-6"></path>
+                    <polyline points="9 15 12 18 15 15"></polyline>
+                </svg>
+                <div>
+                    <div class="sige-ht-title">Históricos HTML Puro</div>
+                    <div class="sige-ht-subtitle">SIGEDUCA • SEDUC-MT • v4.1</div>
+                </div>
+            </div>
+            <span id="toggleIconPainel" class="sige-ht-toggle">▼</span>
         </div>
-        <div id="conteudoPainel">
-            <textarea id="listaAlunos" placeholder="Códigos dos alunos..."
-                style="width:100%;height:74px;font-size:12px;box-sizing:border-box;resize:vertical;"></textarea>
+        <div id="conteudoPainel" class="sige-ht-body">
+            <div class="sige-ht-label-row">
+                <label for="listaAlunos" class="sige-ht-label">Códigos dos alunos</label>
+                <span id="contadorCodigos" class="sige-ht-badge">0 itens</span>
+            </div>
+            <textarea id="listaAlunos" class="sige-ht-textarea" placeholder="Cole um código por linha, vírgula ou espaço..."></textarea>
 
-            <div style="display:flex;gap:5px;margin-top:5px;">
-                <select id="selTipoEnsino" title="Tipo de ensino" style="flex:1;font-size:11px;"></select>
-                <select id="selSitHistorico" title="Situação do histórico" style="flex:1;font-size:11px;"></select>
+            <div class="sige-ht-grid-2">
+                <div class="sige-ht-field">
+                    <label for="selTipoEnsino" class="sige-ht-field-label">Tipo de ensino</label>
+                    <select id="selTipoEnsino" class="sige-ht-select" title="Tipo de ensino"></select>
+                </div>
+                <div class="sige-ht-field">
+                    <label for="selSitHistorico" class="sige-ht-field-label">Situação</label>
+                    <select id="selSitHistorico" class="sige-ht-select" title="Situação do histórico"></select>
+                </div>
             </div>
 
-            <label style="display:flex;align-items:center;gap:5px;font-size:11px;margin:6px 0;" title="Embute brasão e textos verticais dentro do próprio HTML (arquivo único, sem pasta _files)">
-                <input id="chkEmbutirImg" type="checkbox" checked>
-                Embutir imagens no HTML (arquivo único)
-            </label>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-                <button id="btnIniciar" style="grid-column:span 2;padding:6px;font-weight:bold;background:#0f766e;color:#fff;border:none;border-radius:4px;cursor:pointer;">Iniciar Downloads</button>
-                <button id="btnPausar" style="padding:4px;cursor:pointer;">Pausar</button>
-                <button id="btnContinuar" style="padding:4px;cursor:pointer;">Continuar</button>
-                <button id="btnRetomarSessao" style="padding:4px;cursor:pointer;">Retomar fila</button>
-                <button id="btnCancelar" style="padding:4px;cursor:pointer;">Limpar</button>
+            <div class="sige-ht-primary-wrap">
+                <button id="btnIniciar" class="sige-ht-btn sige-ht-btn-primary">Iniciar Downloads</button>
             </div>
 
-            <div id="status" style="margin-top:6px;font-weight:bold;font-size:11px;word-break:break-word;min-height:16px;"></div>
-            <div id="ultimoArquivoBox" style="margin-top:3px;font-size:10px;color:#4b5563;word-break:break-word;"></div>
+            <div class="sige-ht-actions">
+                <button id="btnPausar" class="sige-ht-btn">Pausar</button>
+                <button id="btnContinuar" class="sige-ht-btn">Continuar</button>
+            </div>
+
+            <div class="sige-ht-status-box">
+                <div id="barraProgressoWrap" class="sige-ht-progress-track">
+                    <div id="barraProgressoFill" class="sige-ht-progress-fill"></div>
+                </div>
+                <div id="status" class="sige-ht-status-text">Pronto para iniciar.</div>
+                <div id="ultimoArquivoBox" class="sige-ht-last-file"></div>
+            </div>
         </div>
     `;
     document.body.appendChild(painel);
 
     preencherSelectDinamico("vTIPOENSINO", "selTipoEnsino", "F");
     preencherSelectDinamico("vIMPRIMIRSITUACAOHISTORICO", "selSitHistorico", "0");
+
+    function atualizarContadorCodigos() {
+        const badge = document.getElementById("contadorCodigos");
+        const campo = document.getElementById("listaAlunos");
+        if (!badge || !campo) return;
+        const qtd = (campo.value || "")
+            .split(/[\n,;\s]+/)
+            .map((item) => item.trim())
+            .filter((item) => item.length > 0).length;
+        badge.innerText = qtd === 1 ? "1 item" : `${qtd} itens`;
+    }
+
+    function atualizarProgresso(atual, total) {
+        const wrap = document.getElementById("barraProgressoWrap");
+        const fill = document.getElementById("barraProgressoFill");
+        if (!wrap || !fill) return;
+        if (!total || total <= 0) {
+            wrap.style.display = "none";
+            fill.style.width = "0%";
+            return;
+        }
+        wrap.style.display = "block";
+        const pct = Math.max(0, Math.min(100, Math.round((atual / total) * 100)));
+        fill.style.width = `${pct}%`;
+    }
 
     function log(msg) {
         const el = document.getElementById("status");
@@ -480,16 +752,21 @@ ${clone.outerHTML}
         if (box) box.innerText = nome ? `Último: ${nome}` : "";
     }
 
+    document.getElementById("listaAlunos").addEventListener("input", atualizarContadorCodigos);
+
     if (lista.length > 0) {
         document.getElementById("listaAlunos").value = lista.join("\n");
+        atualizarProgresso(index, lista.length);
         log(`Fila salva (${index}/${lista.length}).`);
     }
+    atualizarContadorCodigos();
 
     document.getElementById("cabecalhoPainel").onclick = function () {
         const conteudo = document.getElementById("conteudoPainel");
+        const toggle = document.getElementById("toggleIconPainel");
         painelAberto = !painelAberto;
         conteudo.style.display = painelAberto ? "block" : "none";
-        this.innerText = painelAberto ? "Históricos HTML Puro v4.1 ▼" : "Históricos HTML Puro v4.1 ▲";
+        if (toggle) toggle.innerText = painelAberto ? "▼" : "▲";
     };
 
     async function executarLoop() {
@@ -510,9 +787,10 @@ ${clone.outerHTML}
                 const codigo = lista[index];
                 const tipoEnsino = document.getElementById("selTipoEnsino").value;
                 const sitHistorico = document.getElementById("selSitHistorico").value;
-                const embutirImagens = document.getElementById("chkEmbutirImg").checked;
+                const embutirImagens = true;
 
                 salvarEstado();
+                atualizarProgresso(index, lista.length);
                 log(`(${index + 1}/${lista.length}) Buscando aluno ${codigo}...`);
 
                 try {
@@ -539,6 +817,7 @@ ${clone.outerHTML}
 
                 index++;
                 salvarEstado();
+                atualizarProgresso(index, lista.length);
 
                 // Pequena pausa para o navegador (especialmente Firefox) enfileirar cada download sem descartar
                 if (index < lista.length && !cancelled && !paused) {
@@ -578,17 +857,6 @@ ${clone.outerHTML}
         executarLoop();
     };
 
-    document.getElementById("btnRetomarSessao").onclick = function () {
-        carregarEstado();
-        if (!lista.length || index >= lista.length) {
-            log("Sem fila pendente.");
-            return;
-        }
-        cancelled = false;
-        paused = false;
-        executarLoop();
-    };
-
     document.getElementById("btnPausar").onclick = function () {
         paused = true;
         log("Pausando...");
@@ -598,17 +866,5 @@ ${clone.outerHTML}
         if (cancelled) return;
         paused = false;
         executarLoop();
-    };
-
-    document.getElementById("btnCancelar").onclick = function () {
-        cancelled = true;
-        paused = false;
-        lista = [];
-        index = 0;
-        setUltimoArquivo("");
-        try {
-            sessionStorage.removeItem(STORAGE_KEY);
-        } catch (_) {}
-        log("Fila limpa.");
     };
 })();
