@@ -13,10 +13,11 @@
      - Painel flutuante estilizado com base no portal oficial da SEDUC-MT (`https://www3.seduc.mt.gov.br/`) e na interface GER do SIGEDUCA: cabeçalho em gradiente azul-marinho (`#000444` → `#1d357f` → `#000444`) com faixa inferior `#0071bb`, ícone SVG, corpo em `#f4f5f7`, campos brancos com borda `#bec9cf` e foco `#0071bb`, fonte `'Calibri', 'Segoe UI', Arial, sans-serif` e CSS isolado com prefixo `.sige-ht-`.
      - Adicionados contador dinâmico de códigos (`0 itens`, `1 item`, `N itens`) e barra de progresso automática na caixa de status.
      - Layout simplificado e clean: botão **INICIAR DOWNLOADS** centralizado, apenas **Pausar** e **Continuar** lado a lado, e remoção do checkbox de embutir imagens (agora fixo como `true`), além dos botões **Retomar fila** e **Limpar**.
-  6. **v4.2.0 — Carimbos de Diretor(a) e Secretário(a) opcionais:**
+  6. **v4.2.0 → v4.2.1 — Carimbos de Diretor(a) e Secretário(a) opcionais e ajuste de título:**
      - Adicionada barra compacta e recolhível **Imprimir carimbos** (checkbox + botão **Configurar ▾** / **Editar ▾**) com gaveta expansível para colar os dados de **Diretor(a)** e **Secretário(a)** e botão **Salvar e recolher**.
      - Dados e estado do checkbox ficam salvos em `localStorage` (`sige_carimbos_html_v1`), sem nenhum dado pessoal fixo no código-fonte.
      - Inserção feita no clone de `#content` em `gerarHtmlPuro()` via `aplicarCarimbos()`, seguindo a lógica do `Carimbador GED-3.65.user.js` (substituindo apenas os `<span>` mais internos com `Diretor(a)` / `Secretário(a)`, com fallback para `Diretor(a) Escolar` / `Secretário(a) Escolar`).
+     - `v4.2.1`: título do painel alterado de **Históricos HTML Puro** para **Download de Históricos**.
 - Padronizados cabeçalho `==UserScript==`, `README.md`, `.gitignore` e `.agents/HANDOFF.md` seguindo o modelo de `davidraigo/sigeduca-autosave-cadastro`.
 
 ## Arquivos principais

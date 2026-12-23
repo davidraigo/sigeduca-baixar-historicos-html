@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SIGEDUCA - Baixar Históricos em HTML
 // @namespace    https://github.com/davidraigo/sigeduca-baixar-historicos-html
-// @version      4.2.0
+// @version      4.2.1
 // @description  Baixa em lote o HTML puro dos históricos escolares no SIGEDUCA-MT (com imagens e estilos embutidos, sem abrir impressão) para posterior impressão em PDF.
 // @author       @davidraigo
 // @homepageURL  https://github.com/davidraigo/sigeduca-baixar-historicos-html
@@ -803,8 +803,8 @@ ${clone.outerHTML}
                     <polyline points="9 15 12 18 15 15"></polyline>
                 </svg>
                 <div>
-                    <div class="sige-ht-title">Históricos HTML Puro</div>
-                    <div class="sige-ht-subtitle">SIGEDUCA • SEDUC-MT • v4.2</div>
+                    <div class="sige-ht-title">Download de Históricos</div>
+                    <div class="sige-ht-subtitle">SIGEDUCA • SEDUC-MT • v4.2.1</div>
                 </div>
             </div>
             <span id="toggleIconPainel" class="sige-ht-toggle">▼</span>

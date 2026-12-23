@@ -15,7 +15,7 @@ Basta colar os códigos dos alunos e o script salva todas as páginas em HTML au
 
 ## Como usar no dia a dia
 1. Abra a tela de **Histórico Escolar** (`hwmgedhistorico.aspx`) no SIGEDUCA.
-2. No painel flutuante **Históricos HTML Puro v4.1** (canto inferior esquerdo), cole os códigos dos alunos (um por linha, vírgula ou espaço).
+2. No painel flutuante **Download de Históricos** (canto inferior esquerdo), cole os códigos dos alunos (um por linha, vírgula ou espaço).
 3. Selecione o **Tipo de ensino** (ex.: Ensino Fundamental, Ensino Médio) e a **Situação** do histórico.
 4. *(Opcional)* Marque **Imprimir carimbos** e clique em **Configurar ▾** para colar os dados de **Diretor(a)** e **Secretário(a)** (salvos no navegador para não precisar digitar de novo).
 5. Clique em **INICIAR DOWNLOADS**.
