@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SIGEDUCA - Baixar Históricos em HTML
 // @namespace    https://github.com/davidraigo/sigeduca-baixar-historicos-html
-// @version      4.1.0
+// @version      4.2.0
 // @description  Baixa em lote o HTML puro dos históricos escolares no SIGEDUCA-MT (com imagens e estilos embutidos, sem abrir impressão) para posterior impressão em PDF.
 // @author       @davidraigo
 // @homepageURL  https://github.com/davidraigo/sigeduca-baixar-historicos-html
@@ -35,6 +35,7 @@
     "use strict";
 
     const STORAGE_KEY = "sige_fila_historicos_html_v4";
+    const CARIMBOS_KEY = "sige_carimbos_html_v1";
 
     let paused = false;
     let cancelled = false;
@@ -42,6 +43,8 @@
     let lista = [];
     let index = 0;
     let painelAberto = true;
+    let carimbosAberto = false;
+    let carimbosConfig = { ativo: false, diretor: "", secretario: "" };
     let resultados = { ok: 0, erro: [] };
 
     // Cache em memória apenas para recursos estáticos (brasão, Tema_GED.css).
@@ -63,6 +66,27 @@
             if (Array.isArray(data.lista) && typeof data.index === "number") {
                 lista = data.lista;
                 index = data.index;
+            }
+        } catch (_) {}
+    }
+
+    function salvarCarimbos() {
+        try {
+            localStorage.setItem(CARIMBOS_KEY, JSON.stringify(carimbosConfig));
+        } catch (_) {}
+    }
+
+    function carregarCarimbos() {
+        try {
+            const raw = localStorage.getItem(CARIMBOS_KEY);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (data && typeof data === "object") {
+                carimbosConfig = {
+                    ativo: Boolean(data.ativo),
+                    diretor: typeof data.diretor === "string" ? data.diretor : "",
+                    secretario: typeof data.secretario === "string" ? data.secretario : ""
+                };
             }
         } catch (_) {}
     }
@@ -326,14 +350,56 @@
         return partes.join("\n\n");
     }
 
+    // Substitui os spans "Diretor(a)" e "Secretário(a)" dentro do clone de #content (mesma lógica do Carimbador GED)
+    function formatarTextoCarimbo(texto) {
+        return String(texto || "")
+            .replace(/\r\n/g, "\n")
+            .split("\n")
+            .map((linha) => linha.trim())
+            .filter((linha) => linha.length > 0);
+    }
+
+    function aplicarCarimbos(contentEl, diretorTexto, secretarioTexto) {
+        if (!contentEl) return;
+        const linhasDiretor = formatarTextoCarimbo(diretorTexto);
+        const linhasSecretario = formatarTextoCarimbo(secretarioTexto);
+        if (!linhasDiretor.length && !linhasSecretario.length) return;
+
+        const spans = contentEl.querySelectorAll("span");
+        for (const span of spans) {
+            // Prioriza o span mais interno (evita sobrescrever spans aninhados do GeneXus)
+            if (span.querySelector("span")) continue;
+
+            const txt = (span.textContent || "").trim();
+            let linhas = null;
+            if (linhasDiretor.length && (txt === "Diretor(a)" || txt === "Diretor(a) Escolar")) {
+                linhas = linhasDiretor;
+            } else if (linhasSecretario.length && (txt === "Secretário(a)" || txt === "Secretário(a) Escolar")) {
+                linhas = linhasSecretario;
+            }
+
+            if (linhas) {
+                span.setAttribute(
+                    "style",
+                    "white-space: pre-line; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.25; display: inline-block; text-align: center;"
+                );
+                span.innerHTML = linhas.map(escaparHtml).join("<br>");
+            }
+        }
+    }
+
     // Monta o HTML fiel ao SigEduca contendo SOMENTE o #content (sem GeneXus, sem GXState, sem POPUP, sem window.print)
     // Sem <!DOCTYPE html> de propósito para preservar o Quirks Mode original (bordas e alinhamento à esquerda das disciplinas)
-    async function gerarHtmlPuro(docOriginal, contentOriginal, urlOrigem, titulo, embutirImagens) {
+    async function gerarHtmlPuro(docOriginal, contentOriginal, urlOrigem, titulo, embutirImagens, carimbos) {
         const estilosCss = await obterEstilosDocumento(docOriginal, urlOrigem);
         const clone = contentOriginal.cloneNode(true);
 
         // Remove qualquer <script> interno (incluindo window.print())
         clone.querySelectorAll("script").forEach((s) => s.remove());
+
+        if (carimbos && carimbos.ativo) {
+            aplicarCarimbos(clone, carimbos.diretor, carimbos.secretario);
+        }
 
         const imgs = Array.from(clone.querySelectorAll("img"));
         if (imgs.length > 0) {
@@ -626,6 +692,72 @@ ${clone.outerHTML}
                 color: #505050;
                 word-break: break-word;
             }
+            .sige-ht-stamp-box {
+                margin-top: 8px;
+                background: #eef2f6;
+                border: 1px solid #d0d7df;
+                border-radius: 5px;
+                overflow: hidden;
+            }
+            .sige-ht-stamp-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+                padding: 5px 8px;
+            }
+            .sige-ht-stamp-check {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11px;
+                font-weight: 700;
+                color: #1d357f;
+                cursor: pointer;
+                user-select: none;
+            }
+            .sige-ht-stamp-check input[type="checkbox"] {
+                margin: 0;
+                accent-color: #1d357f;
+                cursor: pointer;
+            }
+            .sige-ht-stamp-toggle {
+                background: #ffffff;
+                border: 1px solid #bec9cf;
+                border-radius: 4px;
+                padding: 2px 7px;
+                font-family: inherit;
+                font-size: 10px;
+                font-weight: 700;
+                color: #1d357f;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .sige-ht-stamp-toggle:hover {
+                background: #d0d7df;
+            }
+            .sige-ht-stamp-drawer {
+                display: none;
+                padding: 7px 8px 8px;
+                border-top: 1px solid #d0d7df;
+                background: #f9fafb;
+            }
+            .sige-ht-stamp-drawer .sige-ht-textarea {
+                height: 54px;
+                font-family: inherit;
+                font-size: 11px;
+                margin-bottom: 6px;
+            }
+            .sige-ht-stamp-save {
+                width: 100%;
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+            .sige-ht-stamp-hint {
+                font-size: 10px;
+                color: #505050;
+                margin-bottom: 5px;
+            }
         `;
         document.head.appendChild(style);
     }
@@ -655,6 +787,7 @@ ${clone.outerHTML}
     }
 
     carregarEstado();
+    carregarCarimbos();
     injetarEstilosPainel();
 
     const painel = document.createElement("div");
@@ -671,7 +804,7 @@ ${clone.outerHTML}
                 </svg>
                 <div>
                     <div class="sige-ht-title">Históricos HTML Puro</div>
-                    <div class="sige-ht-subtitle">SIGEDUCA • SEDUC-MT • v4.1</div>
+                    <div class="sige-ht-subtitle">SIGEDUCA • SEDUC-MT • v4.2</div>
                 </div>
             </div>
             <span id="toggleIconPainel" class="sige-ht-toggle">▼</span>
@@ -691,6 +824,24 @@ ${clone.outerHTML}
                 <div class="sige-ht-field">
                     <label for="selSitHistorico" class="sige-ht-field-label">Situação</label>
                     <select id="selSitHistorico" class="sige-ht-select" title="Situação do histórico"></select>
+                </div>
+            </div>
+
+            <div class="sige-ht-stamp-box">
+                <div class="sige-ht-stamp-bar">
+                    <label class="sige-ht-stamp-check" title="Insere os dados de Diretor(a) e Secretário(a) no rodapé de cada histórico">
+                        <input id="chkImprimirCarimbos" type="checkbox">
+                        Imprimir carimbos
+                    </label>
+                    <button id="btnToggleCarimbos" type="button" class="sige-ht-stamp-toggle">Configurar ▾</button>
+                </div>
+                <div id="gavetaCarimbos" class="sige-ht-stamp-drawer">
+                    <div class="sige-ht-stamp-hint">Cole os dados uma vez — ficam salvos neste navegador.</div>
+                    <label for="txtCarimboDiretor" class="sige-ht-field-label">Diretor(a)</label>
+                    <textarea id="txtCarimboDiretor" class="sige-ht-textarea" placeholder="Nome&#10;Diretor(a) Escolar&#10;Portaria nº ...&#10;Matrícula: ..."></textarea>
+                    <label for="txtCarimboSecretario" class="sige-ht-field-label">Secretário(a)</label>
+                    <textarea id="txtCarimboSecretario" class="sige-ht-textarea" placeholder="Nome&#10;Secretário(a) Escolar&#10;Portaria ...&#10;Matrícula: ..."></textarea>
+                    <button id="btnSalvarCarimbos" type="button" class="sige-ht-btn sige-ht-stamp-save">Salvar e recolher</button>
                 </div>
             </div>
 
@@ -754,6 +905,75 @@ ${clone.outerHTML}
 
     document.getElementById("listaAlunos").addEventListener("input", atualizarContadorCodigos);
 
+    const chkCarimbos = document.getElementById("chkImprimirCarimbos");
+    const btnToggleCarimbos = document.getElementById("btnToggleCarimbos");
+    const gavetaCarimbos = document.getElementById("gavetaCarimbos");
+    const txtCarimboDiretor = document.getElementById("txtCarimboDiretor");
+    const txtCarimboSecretario = document.getElementById("txtCarimboSecretario");
+    const btnSalvarCarimbos = document.getElementById("btnSalvarCarimbos");
+
+    function atualizarBotaoCarimbos() {
+        if (!btnToggleCarimbos) return;
+        const temDados =
+            formatarTextoCarimbo(carimbosConfig.diretor).length > 0 ||
+            formatarTextoCarimbo(carimbosConfig.secretario).length > 0;
+        if (carimbosAberto) {
+            btnToggleCarimbos.innerText = "Fechar ▴";
+        } else {
+            btnToggleCarimbos.innerText = temDados ? "Editar ▾" : "Configurar ▾";
+        }
+    }
+
+    function definirGavetaCarimbos(aberto) {
+        carimbosAberto = Boolean(aberto);
+        if (gavetaCarimbos) gavetaCarimbos.style.display = carimbosAberto ? "block" : "none";
+        atualizarBotaoCarimbos();
+    }
+
+    chkCarimbos.checked = carimbosConfig.ativo;
+    txtCarimboDiretor.value = carimbosConfig.diretor;
+    txtCarimboSecretario.value = carimbosConfig.secretario;
+    atualizarBotaoCarimbos();
+
+    chkCarimbos.addEventListener("change", () => {
+        carimbosConfig.ativo = chkCarimbos.checked;
+        salvarCarimbos();
+        const temDados =
+            formatarTextoCarimbo(carimbosConfig.diretor).length > 0 ||
+            formatarTextoCarimbo(carimbosConfig.secretario).length > 0;
+        if (carimbosConfig.ativo && !temDados) {
+            definirGavetaCarimbos(true);
+            log("Cole os dados do diretor e secretário e salve.");
+        }
+    });
+
+    btnToggleCarimbos.addEventListener("click", () => {
+        definirGavetaCarimbos(!carimbosAberto);
+    });
+
+    const sincronizarCarimbos = () => {
+        carimbosConfig.diretor = txtCarimboDiretor.value;
+        carimbosConfig.secretario = txtCarimboSecretario.value;
+        salvarCarimbos();
+        atualizarBotaoCarimbos();
+    };
+    txtCarimboDiretor.addEventListener("input", sincronizarCarimbos);
+    txtCarimboSecretario.addEventListener("input", sincronizarCarimbos);
+
+    btnSalvarCarimbos.addEventListener("click", () => {
+        sincronizarCarimbos();
+        const temDados =
+            formatarTextoCarimbo(carimbosConfig.diretor).length > 0 ||
+            formatarTextoCarimbo(carimbosConfig.secretario).length > 0;
+        if (temDados && !chkCarimbos.checked) {
+            chkCarimbos.checked = true;
+            carimbosConfig.ativo = true;
+            salvarCarimbos();
+        }
+        definirGavetaCarimbos(false);
+        log(temDados ? "Carimbos salvos." : "Campos de carimbo vazios.");
+    });
+
     if (lista.length > 0) {
         document.getElementById("listaAlunos").value = lista.join("\n");
         atualizarProgresso(index, lista.length);
@@ -803,7 +1023,7 @@ ${clone.outerHTML}
                     const nomeArquivo = `${titulo}.html`;
 
                     log(`(${index + 1}/${lista.length}) Salvando ${nomeArquivo}...`);
-                    const htmlPuro = await gerarHtmlPuro(captura.doc, captura.content, captura.url, titulo, embutirImagens);
+                    const htmlPuro = await gerarHtmlPuro(captura.doc, captura.content, captura.url, titulo, embutirImagens, carimbosConfig);
                     baixarHtmlImediato(nomeArquivo, htmlPuro);
 
                     resultados.ok++;
